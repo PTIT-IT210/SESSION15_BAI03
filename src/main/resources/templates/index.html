@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lịch sử đơn hàng</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 24px; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .toolbar, .table, .pagination { margin-top: 16px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #f6f6f6; }
+        .sort-links a, .pagination a { margin-right: 8px; text-decoration: none; color: #0f62fe; }
+        .pagination strong { margin-right: 8px; }
+        .muted { color: #666; font-size: 14px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Lịch sử đơn hàng</h1>
+
+    <div class="toolbar">
+        <form method="get" th:action="@{/orders}">
+            <label for="status">Lọc theo trạng thái:</label>
+            <select id="status" name="status">
+                <option value="ALL" th:selected="${status == 'ALL'}">Tất cả</option>
+                <option value="PENDING" th:selected="${status == 'PENDING'}">Đang chờ</option>
+                <option value="CONFIRMED" th:selected="${status == 'CONFIRMED'}">Xác nhận</option>
+                <option value="DONE" th:selected="${status == 'DONE'}">Hoàn thành</option>
+                <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">Đã hủy</option>
+            </select>
+            <input type="hidden" name="sortBy" th:value="${sortBy}">
+            <input type="hidden" name="sortDir" th:value="${sortDir}">
+            <button type="submit">Lọc</button>
+        </form>
+        <div class="muted" th:text="'Tổng số đơn: ' + ${totalElements}"></div>
+    </div>
+
+    <div class="table">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Trạng thái</th>
+                <th>User ID</th>
+                <th>
+                    Ngày tạo
+                    <div class="sort-links">
+                        <a th:href="@{/orders(page=0,status=${status},sortBy='createdAt',sortDir='desc')}" >Mới nhất</a>
+                        <a th:href="@{/orders(page=0,status=${status},sortBy='createdAt',sortDir='asc')}" >Cũ nhất</a>
+                    </div>
+                </th>
+                <th>
+                    Tổng giá trị
+                    <div class="sort-links">
+                        <a th:href="@{/orders(page=0,status=${status},sortBy='totalAmount',sortDir='desc')}" >Cao nhất</a>
+                        <a th:href="@{/orders(page=0,status=${status},sortBy='totalAmount',sortDir='asc')}" >Thấp nhất</a>
+                    </div>
+                </th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(orders)}">
+                <td colspan="5">Không có đơn hàng nào phù hợp.</td>
+            </tr>
+            <tr th:each="o : ${orders}">
+                <td th:text="${o.id}"></td>
+                <td th:text="${o.status}"></td>
+                <td th:text="${o.userId}"></td>
+                <td th:text="${o.createdAt}"></td>
+                <td th:text="${o.totalAmount}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination" th:if="${totalPages > 0}">
+        <span>Trang:</span>
+        <a th:if="${currentPage > 0}" th:href="@{/orders(page=${currentPage - 1},status=${status},sortBy=${sortBy},sortDir=${sortDir})}">« Trước</a>
+        <strong th:text="${currentPage + 1}"></strong>
+        <span th:each="pageNo : ${#numbers.sequence(0, totalPages - 1)}">
+            <a th:if="${pageNo != currentPage}" th:href="@{/orders(page=${pageNo},status=${status},sortBy=${sortBy},sortDir=${sortDir})}" th:text="${pageNo + 1}"></a>
+        </span>
+        <a th:if="${currentPage + 1 < totalPages}" th:href="@{/orders(page=${currentPage + 1},status=${status},sortBy=${sortBy},sortDir=${sortDir})}">Sau »</a>
+    </div>
+</div>
+</body>
+</html>
